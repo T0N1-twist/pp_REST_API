@@ -2,6 +2,8 @@ package com.kata.springrestapi.pp_rest_api;
 
 import org.springframework.http.*;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.Arrays;
 import java.util.List;
 
 public class Main {
@@ -14,6 +16,8 @@ public class Main {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
+        System.out.println("=== ШАГ 1: Получение всех пользователей ===");
+
         ResponseEntity<String> getResponse = restTemplate.exchange(
                 BASE_URL,
                 HttpMethod.GET,
@@ -24,6 +28,8 @@ public class Main {
         System.out.println("Статус: " + getResponse.getStatusCode());
         System.out.println("Тело ответа: " + getResponse.getBody());
 
+        System.out.println("\n=== ШАГ 2: Извлечение session id ===");
+
         List<String> cookies = getResponse.getHeaders().get("set-cookie");
         String sessionId = null;
 
@@ -31,7 +37,7 @@ public class Main {
             for (String cookie : cookies) {
                 System.out.println("Cookie: " + cookie);
                 if (cookie.contains("JSESSIONID")) {
-                    sessionId = cookie.split(";")[0];
+                    sessionId = cookie.split(";")[0]; // "JSESSIONID=abc123"
                     break;
                 }
             }
@@ -63,6 +69,8 @@ public class Main {
         System.out.println("Статус: " + postResponse.getStatusCode());
         System.out.println("Часть кода #1: " + postResponse.getBody());
 
+        System.out.println("\n=== ШАГ 4: Изменение пользователя → Thomas Shelby (id=3) ===");
+
         User updatedUser = new User(3L, "Thomas", "Shelby", (byte) 30);
 
         HttpEntity<User> putEntity = new HttpEntity<>(updatedUser, headers);
@@ -77,6 +85,8 @@ public class Main {
         System.out.println("Статус: " + putResponse.getStatusCode());
         System.out.println("Часть кода #2: " + putResponse.getBody());
 
+        System.out.println("\n=== ШАГ 5: Удаление пользователя с id=3 ===");
+
         HttpEntity<Void> deleteEntity = new HttpEntity<>(headers);
 
         ResponseEntity<String> deleteResponse = restTemplate.exchange(
@@ -89,7 +99,7 @@ public class Main {
         System.out.println("Статус: " + deleteResponse.getStatusCode());
         System.out.println("Часть кода #3: " + deleteResponse.getBody());
 
-        System.out.println("\n ИТОГОВЫЙ КОД ");
+        System.out.println("\n=== ИТОГОВЫЙ КОД ===");
         String part1 = postResponse.getBody() != null ? postResponse.getBody() : "";
         String part2 = putResponse.getBody() != null ? putResponse.getBody() : "";
         String part3 = deleteResponse.getBody() != null ? deleteResponse.getBody() : "";
